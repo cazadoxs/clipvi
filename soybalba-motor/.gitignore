@@ -1,0 +1,5 @@
+build/
+prev/
+out/
+eng/node_modules/
+voz3d/*.mp3
