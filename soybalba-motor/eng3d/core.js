@@ -273,12 +273,60 @@ export function renderFrame(t) {
   vignette(.28);
   // transición: pequeño "whip" al entrar en cada plano
   if (shot.whip !== false && lt < .12 && shot !== S.shots[0]) { ctx.fillStyle = `rgba(255,255,255,${(1 - lt / .12) * .25})`; ctx.fillRect(0, 0, W, H); }
+  if (S.fx) proFx(t, shot, lt);
   if (S.post) S.post(t);
   watermark(t);
-  drawSubs(S.chunks, t);
+  if (S.fx) { progressBar(t); drawSubsPro(S.words, t); } else drawSubs(S.chunks, t);
+}
+// ---------- edición "pro" (S.fx = true): punch-in en cada corte, transiciones variadas, golpes de cámara, barra de progreso ----------
+const tmpC = document.createElement('canvas'); tmpC.width = W; tmpC.height = H; const tmp = tmpC.getContext('2d');
+function proFx(t, shot, lt) {
+  const i = S.shots.indexOf(shot);
+  let z = 1 + .14 * (1 - eOut(pr(lt, 0, .22)));                 // punch-in al entrar
+  z += .035 * pr(lt, 0, 3);                                      // zoom lento continuo
+  let sx = 0, sy = 0, rot = 0;
+  for (const [ht, k] of (S.hits || [])) { const q = t - ht; if (q >= 0 && q < .35) { const a = (1 - q / .35) * k; sx += Math.sin(q * 90) * 26 * a; sy += Math.cos(q * 77) * 20 * a; z += .06 * a * (1 - q / .35); rot += Math.sin(q * 60) * .015 * a; } }
+  const kind = i % 3; const tr = i > 0 && lt < .16 ? 1 - lt / .16 : 0;
+  if (kind === 0 && tr) sx += tr * 160;                          // whip lateral
+  if (z === 1 && !sx && !sy && !rot && !tr) return;
+  tmp.clearRect(0, 0, W, H); tmp.drawImage(out, 0, 0);
+  ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.translate(W / 2 + sx, H / 2 + sy); ctx.rotate(rot); ctx.scale(z, z);
+  if (kind === 0 && tr) { for (let k = 3; k >= 1; k--) { ctx.globalAlpha = .25; ctx.drawImage(tmpC, -W / 2 - k * 40 * tr, -H / 2); } ctx.globalAlpha = 1; }
+  ctx.drawImage(tmpC, -W / 2, -H / 2); ctx.restore();
+  if (kind === 1 && tr) { ctx.fillStyle = `rgba(255,255,255,${tr * .6})`; ctx.fillRect(0, 0, W, H); }
+  if (kind === 2 && tr) { tmp.clearRect(0, 0, W, H); tmp.drawImage(out, 0, 0); for (let b = 0; b < 14; b++) { const y0 = hash(b + i * 13) * H, hh = 20 + hash(b * 7 + i) * 90, dx = (hash(b * 3 + i) - .5) * 180 * tr; ctx.drawImage(tmpC, 0, y0, W, hh, dx, y0, W, hh); }
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .35 * tr; ctx.drawImage(tmpC, 12 * tr, 0); ctx.restore(); }
+}
+function progressBar(t) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, 12); ctx.fillStyle = '#ffd21f'; ctx.fillRect(0, 0, W * clamp(t / S.dur), 12); }
+// subtítulos palabra a palabra: grandes, la palabra que suena en amarillo y con rebote; palabras clave en su color
+export function drawSubsPro(words, t, y = 1420) {
+  let i = words.findIndex(w => t >= w.start - .03 && t < w.end + .25); if (i < 0) return;
+  // grupo de hasta 2 palabras que empieza en par
+  const grp = []; let s = i; while (s > 0 && i - s < 1 && !/[.,:;!?…]$/.test(words[s - 1].text) && (i - s + 1) % 2 === 0) s--;
+  grp.push(words[s]); if (s + 1 < words.length && !/[.,:;!?…]$/.test(words[s].text) && words[s + 1].start - words[s].end < .3) grp.push(words[s + 1]);
+  if (!grp.includes(words[i])) { grp.length = 0; grp.push(words[i]); }
+  const clean = w => w.text.replace(/[¡!¿?.,:;…"]/g, '').toUpperCase();
+  const size = 104; ctx.save(); ctx.font = `900 ${size}px Baloo`;
+  const parts = grp.map(clean), widths = parts.map(p => ctx.measureText(p).width), gap = 26, tot = widths.reduce((a, b) => a + b, 0) + gap * (parts.length - 1);
+  let x = W / 2 - tot / 2;
+  grp.forEach((w, k) => {
+    const on = w === words[i], p = eBack(pr(t, w.start - .03, w.start + .09));
+    const kc = (S.keyColor && S.keyColor(parts[k])) || null;
+    const col = on ? (kc || '#ffd21f') : (t < w.start ? 'rgba(255,255,255,.0)' : '#ffffff');
+    const sc = on ? .7 + .3 * p : 1;
+    ctx.save(); ctx.translate(x + widths[k] / 2, y); ctx.scale(sc, sc); ctx.rotate(on ? (hash(words.indexOf(w)) - .5) * .08 : 0);
+    if (t >= w.start - .03) txt(parts[k], 0, 0, size, { stroke: 18, strokeColor: '#111', color: col, weight: 900 });
+    ctx.restore(); x += widths[k] + gap;
+  });
+  ctx.restore();
+}
+// emoji que salta en pantalla
+export function emojiPop(t, t0, e, x, y, size = 150, d = 1.1) { size *= 1.5;
+  const q = t - t0; if (q < 0 || q > d) return; const p = eBack(pr(q, 0, .25)), o = 1 - pr(q, d - .2, d);
+  ctx.save(); ctx.globalAlpha = o; ctx.translate(x, y - q * 40); ctx.rotate(Math.sin(q * 8) * .12); ctx.scale(p, p); ctx.font = `${size}px "Noto Color Emoji"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, 0, 0); ctx.restore();
 }
 // lista de SFX a partir de los planos
-export function sfxList() { const l = []; for (const s of S.shots) { if (s.sfx) for (const e of s.sfx) l.push({ n: e[1], t: s.t0 + e[0], v: e[2] ?? 1 }); } return l; }
+export function sfxList() { const l = []; if (S.fx) S.shots.forEach((s, i) => { if (i && !s.noWhoosh) l.push({ n: 'whoosh', t: s.t0 - .05, v: .3 }); }); for (const [ht, k] of (S.hits || [])) l.push({ n: 'thud', t: ht, v: .45 * k }); for (const s of S.shots) { if (s.sfx) for (const e of s.sfx) l.push({ n: e[1], t: s.t0 + e[0], v: e[2] ?? 1 }); } return l; }
 window.renderFrame = renderFrame; window.sfxList = sfxList;
 
 // ---------- helpers de movimiento ----------

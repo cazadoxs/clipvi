@@ -46,7 +46,19 @@ function drawBean(ctx, o) {
   // rim shade
   ctx.fillStyle = 'rgba(0,0,0,.13)'; ctx.beginPath(); ctx.ellipse(40, by + bh / 2 + 30, bw / 2, bh / 2, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
-  if (o.buttons !== false) {
+  // brillo del cuerpo
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, by + bh / 2, bw / 2 - 6, bh / 2 - 6, 0, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.ellipse(-48, by + 70, 26, 60, -.25, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  if (o.suit) { // camisa blanca + corbata + solapas
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0, by + bh / 2, bw / 2 - 5, bh / 2 - 5, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-46, by - 5); ctx.lineTo(46, by - 5); ctx.lineTo(0, by + 150); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = o.tie || '#16141c'; ctx.beginPath(); ctx.moveTo(-12, by + 28); ctx.lineTo(12, by + 28); ctx.lineTo(18, by + 118); ctx.lineTo(0, by + 140); ctx.lineTo(-18, by + 118); ctx.closePath(); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = o.tie || '#16141c'; ctx.beginPath(); ctx.moveTo(-14, by + 10); ctx.lineTo(14, by + 10); ctx.lineTo(10, by + 32); ctx.lineTo(-10, by + 32); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = shadeHex(body, -.45); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-46, by - 5); ctx.lineTo(0, by + 150); ctx.lineTo(46, by - 5); ctx.stroke();
+    ctx.fillStyle = shadeHex(body, -.45); ctx.beginPath(); ctx.arc(0, by + 185, 8, 0, 7); ctx.arc(0, by + 225, 8, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  if (o.buttons !== false && !o.suit) {
     for (let i = 0; i < 4; i++) { ctx.fillStyle = o.buttonColor || shadeHex(body, -.45); ctx.beginPath(); ctx.arc(0, by + 75 + i * 50, 8, 0, Math.PI * 2); ctx.fill(); }
   }
   if (o.bodyExtra) o.bodyExtra(ctx, by, bw, bh);
@@ -69,7 +81,11 @@ function drawBean(ctx, o) {
   ctx.beginPath(); ctx.arc(0, 0, hr, 0, Math.PI * 2);
   const hg = ctx.createRadialGradient(-40, -45, 10, 0, 0, hr * 1.25);
   hg.addColorStop(0, '#ffffff'); hg.addColorStop(1, '#d9d6e0');
-  ctx.fillStyle = hg; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = hg; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(70,60,110,.12)'; ctx.beginPath(); ctx.arc(-22, -24, hr, 0, Math.PI * 2); ctx.arc(0, 0, hr * 1.4, 0, Math.PI * 2, true); ctx.fill('evenodd'); ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, hr, 0, Math.PI * 2); ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.stroke();
+  // mofletes
+  ctx.fillStyle = 'rgba(255,120,140,.33)'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 72, 34, 22, 13, 0, 0, Math.PI * 2); ctx.fill(); }
   drawHair(ctx, o, hr);
   drawFace2(ctx, o, hr);
   drawHat(ctx, o, hr);
@@ -132,8 +148,10 @@ function drawFace2(ctx, o, hr) {
     for (const d of [-1, 1]) { ctx.lineWidth = 8; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(d * (ex + 4), ey - 6, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(d * (ex + 4) + lx * 8, ey - 6 + ly * 8, 10, 0, Math.PI * 2); ctx.fill(); }
   } else {
     for (const d of [-1, 1]) {
-      ctx.save(); ctx.translate(d * ex + lx * 8, ey + ly * 8); ctx.scale(1, 1 - blink);
-      ctx.beginPath(); ctx.ellipse(0, 0, 11, 17, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(d * ex, ey); ctx.scale(1, 1 - blink);
+      ctx.fillStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 0, 21, 27, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(lx * 7, 3 + ly * 7, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(lx * 7 - 4, ly * 7 - 4, 5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
     // lids for smug/tired
