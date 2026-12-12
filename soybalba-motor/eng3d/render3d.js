@@ -24,7 +24,7 @@ body{margin:0;background:#000}</style>
 <script type="module">
 import { S, buildChunks } from '/core.js';
 const d = window.__DATA;
-S.words = d.words; S.dur = d.dur; if (d.brand !== null) S.brand = d.brand; S.chunks = buildChunks(d.words);
+S.words = d.words; S.dur = d.dur; if (d.brand !== null) S.brand = d.brand; if (d.brand && /NIROJONIAZUL/i.test(d.brand)) S.mascot = true; S.chunks = buildChunks(d.words);
 await document.fonts.load('40px Lilita'); await document.fonts.load('800 40px Baloo');
 const m = await import('/scenes/${vid}.js');
 m.build(S);

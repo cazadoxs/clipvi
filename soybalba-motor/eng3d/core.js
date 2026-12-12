@@ -171,12 +171,23 @@ export function drawSubs(chunks, t, y = 1430) {
   txt(c.text, 0, 0, 66, { stroke: 12, strokeColor: '#1a1a22' });
   ctx.restore();
 }
+// mascota de Ni Rojo Ni Azul: cabeza redonda mitad roja / mitad azul (centro x,y; radio r)
+export function nrnaHead(x, y, r, smile = 1) {
+  const k = r / 190; ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 190, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = '#E8262E'; ctx.fillRect(-200, -200, 200, 400); ctx.fillStyle = '#2F6BFF'; ctx.fillRect(0, -200, 200, 400); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(-6, -200, 12, 400); ctx.restore();
+  ctx.lineWidth = 12; ctx.strokeStyle = '#141414'; ctx.beginPath(); ctx.arc(0, 0, 190, 0, Math.PI * 2); ctx.stroke();
+  for (const sx of [-1, 1]) { ctx.fillStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(sx * 62, -25, 40, 50, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(sx * 62 + 10, -16, 20, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx * 62 + 17, -25, 7, 0, Math.PI * 2); ctx.fill(); }
+  ctx.lineCap = 'round'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(-108, -92); ctx.lineTo(-28, -80); ctx.moveTo(28, -80); ctx.lineTo(108, -98); ctx.stroke();
+  ctx.fillStyle = '#6e1410'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-55, 60); ctx.bezierCurveTo(-25, 60 + 48 * smile, 35, 60 + 48 * smile, 62, 55); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
 export function watermark(t) {
   if (S.brand === '') return;
   ctx.save(); ctx.globalAlpha = .7;
-  const x = W - 70, y = 420;
+  const x = S.mascot ? W - 135 : W - 70, y = 420;
+  if (S.mascot) nrnaHead(x, y, 30); else {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(x - 26, y - 26, 52, 52, 14); ctx.stroke();
-  ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 15, y - 15, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 15, y - 15, 4, 0, Math.PI * 2); ctx.fill(); }
   txt(S.brand || '@SOYBALBA', x, y + 50, 24, { weight: 800, shadow: true });
   ctx.restore();
 }
@@ -242,11 +253,12 @@ export function endCard(t, t0) {
   const p = pr(t, t0, t0 + .5); if (p <= 0) return;
   ctx.fillStyle = `rgba(8,10,20,${.72 * p})`; ctx.fillRect(0, 0, W, H);
   const s = eBack(pr(t, t0 + .1, t0 + .5)); const pulse = 1 + Math.sin((t - t0) * 6) * .04;
-  ctx.save(); ctx.translate(W / 2, H / 2 - 60); ctx.scale(s * pulse, s * pulse);
+  if (S.mascot) { ctx.save(); ctx.translate(W / 2, H / 2 - 80); ctx.scale(s * pulse, s * pulse); nrnaHead(0, 0, 120); ctx.restore(); }
+  else { ctx.save(); ctx.translate(W / 2, H / 2 - 60); ctx.scale(s * pulse, s * pulse);
   const g = ctx.createLinearGradient(-90, 90, 90, -90); g.addColorStop(0, '#ffb000'); g.addColorStop(.5, '#ff2a6d'); g.addColorStop(1, '#8a3cff');
   ctx.lineWidth = 18; ctx.strokeStyle = g; ctx.beginPath(); ctx.roundRect(-90, -90, 180, 180, 50); ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(52, -52, 11, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+  ctx.restore(); }
   ctx.globalAlpha = p; if (S.brand !== '') txt(S.brand || '@SOYBALBA', W / 2, H / 2 + 110, 64); txt(S.endText || 'SÍGUEME PARA MÁS', W / 2, H / 2 + 190, 40, { color: '#ffd21f' }); ctx.globalAlpha = 1;
 }
 
