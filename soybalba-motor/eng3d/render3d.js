@@ -7,6 +7,7 @@ const vid = process.argv[2];
 const args = process.argv.slice(3);
 const arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const preview = arg('--preview') ? arg('--preview').split(',').map(Number) : null;
+const BRAND = arg('--brand'); // '' = sin marca; omitido = @SOYBALBA
 const FPS = 30, WORKERS = +(arg('--workers') || 4), LEAD = .2, TAIL = 2.6;
 const NM = path.join(ROOT, 'eng', 'node_modules');
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(NM, '@fontsource', f)).toString('base64');
@@ -23,7 +24,7 @@ body{margin:0;background:#000}</style>
 <script type="module">
 import { S, buildChunks } from '/core.js';
 const d = window.__DATA;
-S.words = d.words; S.dur = d.dur; S.chunks = buildChunks(d.words);
+S.words = d.words; S.dur = d.dur; if (d.brand !== null) S.brand = d.brand; S.chunks = buildChunks(d.words);
 await document.fonts.load('40px Lilita'); await document.fonts.load('800 40px Baloo');
 const m = await import('/scenes/${vid}.js');
 m.build(S);
@@ -44,7 +45,7 @@ async function newPage(browser) {
     if (!fs.existsSync(f)) return route.fulfill({ status: 404, body: 'nf' });
     route.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'application/octet-stream' });
   });
-  await page.addInitScript((d) => { window.__DATA = d; }, { words, dur });
+  await page.addInitScript((d) => { window.__DATA = d; }, { words, dur, brand: BRAND });
   await page.goto('http://sb.local/');
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
   return page;

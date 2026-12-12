@@ -36,3 +36,23 @@ export function vote2(lt, a, b, question, y = 520) {
   for (const [i, lab, col, x] of [[0, a, '#2ecc71', W / 2 - 230], [1, b, '#ff3b30', W / 2 + 230]]) { const q = eBack(pr(lt, .05 + i * .2, .3 + i * .2)); if (q <= 0) continue; ctx.save(); ctx.translate(x, y); ctx.scale(q * (1 + Math.sin(lt * 6 + i) * .04), q); ctx.font = '62px Lilita'; const w = Math.max(340, ctx.measureText(lab).width + 80); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-w / 2, -75, w, 150, 36); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke(); txt(lab, 0, 10, 62, { shadow: false }); ctx.restore(); }
   const q = pr(lt, .5, .8); if (q > 0 && question) { ctx.globalAlpha = q; txt(question, W / 2, y + 160, 52, { color: '#ffd21f', stroke: 12, weight: 900 }); ctx.globalAlpha = 1; }
 }
+// barra de mayoría (350 escaños, línea en 176)
+export function majBar(t, t0, segs, verdict, good, Y = 560) {
+  const q = eBack(pr(t, t0, t0 + .3)); if (q <= 0) return;
+  const X = 90, Wd = 900, Hh = 80; ctx.save(); ctx.translate(W / 2, Y); ctx.scale(q, q); ctx.translate(-W / 2, -Y);
+  ctx.fillStyle = 'rgba(244,239,226,.96)'; ctx.beginPath(); ctx.roundRect(X - 20, Y - 120, Wd + 40, 260, 30); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = '#d8d0c0'; ctx.fillRect(X, Y - Hh / 2, Wd, Hh);
+  let acc = 0; const grow = eOut(pr(t, t0 + .2, t0 + .9));
+  for (const [n, c] of segs) { ctx.fillStyle = c; ctx.fillRect(X + acc / 350 * Wd, Y - Hh / 2, n / 350 * Wd * grow, Hh); acc += n * grow; }
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.strokeRect(X, Y - Hh / 2, Wd, Hh);
+  const mx = X + 176 / 350 * Wd; ctx.setLineDash([14, 10]); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(mx, Y - Hh / 2 - 30); ctx.lineTo(mx, Y + Hh / 2 + 18); ctx.stroke(); ctx.setLineDash([]);
+  txt('MAYORÍA: 176', mx, Y - 85, 42, { color: INK, shadow: false, stroke: 0, weight: 900 });
+  if (verdict) { const v = eBack(pr(t, t0 + .9, t0 + 1.15)); if (v > 0) { ctx.save(); ctx.translate(W / 2, Y + 95); ctx.scale(v, v); txt(verdict, 0, 0, 56, { color: good ? '#1e8f3a' : '#d9262c', shadow: false, stroke: 0, weight: 900 }); ctx.restore(); } }
+  ctx.restore();
+}
+// tarjeta con líneas de texto (emoji + frase)
+export function listCard(t, t0, rows, title, y = 560, card) {
+  card(t, t0, 999, W / 2, y, 860, 150 + rows.length * 100, title, (x, yy, w, h, l) => {
+    rows.forEach(([e, s], i) => { const q = eBack(pr(l, .15 + i * .25, .4 + i * .25)); if (q <= 0) return; ctx.save(); ctx.translate(x + 40, yy + 50 + i * 100); ctx.scale(q, q); txt(e, 40, 0, 60, { shadow: false, stroke: 0, align: 'center' }); txt(s, 100, 4, 44, { color: INK, shadow: false, stroke: 0, align: 'left' }); ctx.restore(); });
+  });
+}
