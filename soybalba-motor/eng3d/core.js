@@ -246,7 +246,7 @@ export function endCard(t, t0) {
   ctx.lineWidth = 18; ctx.strokeStyle = g; ctx.beginPath(); ctx.roundRect(-90, -90, 180, 180, 50); ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(52, -52, 11, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
-  ctx.globalAlpha = p; txt('@SOYBALBA', W / 2, H / 2 + 110, 64); txt('SÍGUEME PARA LA PARTE 2', W / 2, H / 2 + 190, 40, { color: '#ffd21f' }); ctx.globalAlpha = 1;
+  ctx.globalAlpha = p; txt('@SOYBALBA', W / 2, H / 2 + 110, 64); txt(S.endText || 'SÍGUEME PARA MÁS', W / 2, H / 2 + 190, 40, { color: '#ffd21f' }); ctx.globalAlpha = 1;
 }
 
 // ---------- bucle ----------

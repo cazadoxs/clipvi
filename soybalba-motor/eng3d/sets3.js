@@ -162,11 +162,11 @@ export function colegioSet() {
 }
 
 // ---------- Junta Electoral ----------
-export function juntaSet() {
+export function juntaSet(signText = 'JUNTA ELECTORAL CENTRAL') {
   const s = newScene({ skyTop: '#efe4cf', skyBot: '#efe4cf', clouds: false, fog: false, sun: 1.5, hemi: 1.7, sunPos: [-3, 12, 10], shadowR: 8 });
   ground(s, 40, texMat(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#9c6b43'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7f5534'; g.lineWidth = 4; for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }, [8, 8])));
   plane(s, 20, 8, '#e8dcc4', 0, 4, -3);
-  plane(s, 3.6, .55, texMat(tex.sign('JUNTA ELECTORAL CENTRAL', '#5a3b26', '#f6e7c1', 1024, 160, 76)), 0, 3.0, -2.97);
+  plane(s, 3.6, .55, texMat(tex.sign(signText, '#5a3b26', '#f6e7c1', 1024, 160, 76)), 0, 3.0, -2.97);
   s.userData.cal = calendario(s, 2.7, 2.0, -2.95, 1.25);
   // mesa con tapete verde
   rbox(s, 4.4, .1, 1.1, '#2f6b45', 0, .85, -1.4); box(s, 4.4, .75, .05, '#2f6b45', 0, .45, -.86);
