@@ -176,7 +176,7 @@ export function watermark(t) {
   const x = W - 70, y = 420;
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(x - 26, y - 26, 52, 52, 14); ctx.stroke();
   ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 15, y - 15, 4, 0, Math.PI * 2); ctx.fill();
-  txt('@SOYBALBA', x, y + 50, 24, { weight: 800, shadow: true });
+  txt(S.handle || '@SOYBALBA', x, y + 50, 24, { weight: 800, shadow: true });
   ctx.restore();
 }
 // nube de polvo (aparición/derrape) en coordenadas de pantalla
@@ -246,7 +246,7 @@ export function endCard(t, t0) {
   ctx.lineWidth = 18; ctx.strokeStyle = g; ctx.beginPath(); ctx.roundRect(-90, -90, 180, 180, 50); ctx.stroke();
   ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(52, -52, 11, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
-  ctx.globalAlpha = p; txt('@SOYBALBA', W / 2, H / 2 + 110, 64); txt(S.endText || 'SÍGUEME PARA MÁS', W / 2, H / 2 + 190, 40, { color: '#ffd21f' }); ctx.globalAlpha = 1;
+  ctx.globalAlpha = p; txt(S.handle || '@SOYBALBA', W / 2, H / 2 + 110, 64); txt(S.endText || 'SÍGUEME PARA MÁS', W / 2, H / 2 + 190, 40, { color: '#ffd21f' }); ctx.globalAlpha = 1;
 }
 
 // ---------- bucle ----------

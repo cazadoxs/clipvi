@@ -64,7 +64,7 @@ const grab = (page, t) => page.evaluate((t) => { renderFrame(t); return document
   const page0 = await newPage(browser);
   const sfx = await page0.evaluate(() => window.sfxList());
   fs.writeFileSync(path.join(ROOT, 'build', vid + '_sfx.json'), JSON.stringify(sfx));
-  const pages = [page0]; for (let i = 1; i < WORKERS; i++) pages.push(await newPage(browser));
+  const pages = [page0]; const extra = []; for (let i = 1; i < WORKERS; i++) { const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); extra.push(br); pages.push(await newPage(br)); }
   const per = Math.ceil(N / WORKERS); const t0 = Date.now();
   await Promise.all(pages.map(async (page, wi) => {
     const a = wi * per, b = Math.min(N, a + per);
@@ -77,7 +77,7 @@ const grab = (page, t) => page.evaluate((t) => { renderFrame(t); return document
     }
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
   }));
-  await browser.close();
+  await browser.close(); for (const br of extra) await br.close();
   const list = path.join(ROOT, 'build', vid + '_parts.txt');
   fs.writeFileSync(list, pages.map((_, i) => `file '${vid}_part${i}.mp4'`).join('\n'));
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', path.join(ROOT, 'build', vid + '_video.mp4')]);
