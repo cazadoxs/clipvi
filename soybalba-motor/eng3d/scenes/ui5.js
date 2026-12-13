@@ -75,3 +75,19 @@ export function bigTag(t, t0, s, col, x, y, size = 120, rot = -.08) { const q = 
 export function povBadge(t, label, col) { if (t > S.dur - 2.1) return; ctx.save(); ctx.translate(40, 70); ctx.font = '900 40px Baloo'; const bw = ctx.measureText(label).width + 64; ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(0, 0, bw, 66, 16); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); txt(label, bw / 2, 35, 40, { stroke: 0, shadow: false, weight: 900 }); ctx.restore(); }
 // corazones que flotan
 export function hearts(t, t0, n = 10, d = 1.6) { const q = t - t0; if (q < 0 || q > d) return; ctx.save(); ctx.font = '90px "Noto Color Emoji"'; ctx.textAlign = 'center'; for (let i = 0; i < n; i++) { const x = 120 + hash(i) * (W - 240), y = 1300 - q * (300 + hash(i * 3) * 400); ctx.globalAlpha = 1 - q / d; ctx.fillText(i % 3 ? '💗' : '💔', x + Math.sin(q * 4 + i) * 30, y); } ctx.restore(); }
+// cartera en la mano (item de bean)
+export const walletHand = (open = 0) => (g) => { g.save(); g.rotate(-.1); g.fillStyle = '#5a3420'; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.roundRect(-46, -70 - open * 20, 92, 64, 10); g.fill(); g.stroke(); if (open > 0) { g.fillStyle = '#9be05a'; g.fillRect(-36, -96 - open * 26, 60, 30); g.strokeRect(-36, -96 - open * 26, 60, 30); } g.restore(); };
+// ticket de la cuenta, grande, en pantalla. total se cuenta hacia arriba.
+export function ticket(t, t0, x, y, total = 58, d = 2.6, s = 1) {
+  const q = eBack(pr(t, t0, t0 + .3)); if (q <= 0 || t > t0 + d) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-.05); ctx.scale(q * s, q * s);
+  const w = 440, h = 560; ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.beginPath();
+  ctx.moveTo(-w / 2, -h / 2); for (let i = 0; i <= 11; i++) ctx.lineTo(-w / 2 + i * w / 11, h / 2 - (i % 2 ? 16 : 0)); ctx.lineTo(w / 2, -h / 2); ctx.closePath(); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#1b1b22'; ctx.font = '700 40px Baloo'; ctx.textAlign = 'center'; ctx.fillText('LA CUENTA', 0, -h / 2 + 70);
+  ctx.font = '600 34px Baloo'; ctx.textAlign = 'left';
+  [['2 cócteles', '22,00'], ['Nachos', '11,50'], ['Principal', '16,50'], ['Postre', '8,00']].forEach(([a, b], i) => { ctx.fillText(a, -w / 2 + 40, -h / 2 + 150 + i * 56); ctx.textAlign = 'right'; ctx.fillText(b, w / 2 - 40, -h / 2 + 150 + i * 56); ctx.textAlign = 'left'; });
+  ctx.strokeStyle = '#1b1b22'; ctx.setLineDash([10, 8]); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-w / 2 + 30, 130); ctx.lineTo(w / 2 - 30, 130); ctx.stroke(); ctx.setLineDash([]);
+  const n = Math.round(total * eOut(pr(t, t0 + .3, t0 + 1.2)));
+  ctx.font = '900 64px Baloo'; ctx.fillStyle = '#e8262e'; ctx.textAlign = 'center'; ctx.fillText(`TOTAL ${n},00 €`, 0, 210);
+  ctx.restore();
+}

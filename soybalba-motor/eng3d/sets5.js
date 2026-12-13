@@ -71,3 +71,34 @@ export function barSet() {
 }
 // las lucecitas parpadean
 export function twinkle(sc, t) { (sc.userData.fairy || []).forEach((b, i) => { b.material = b.material; b.scale.setScalar(.8 + .4 * Math.abs(Math.sin(t * 3 + i))); }); if (sc.userData.neon) sc.userData.neon.material.emissiveIntensity = 1.1 + .3 * Math.sin(t * 17) * (Math.sin(t * 2.3) > .7 ? 1 : 0); }
+// ---------- primera cita: restaurante con mesa para dos (vela, platos, la cuenta) ----------
+// Mesa en (0,0,-.5): Balba a la izquierda (x=-.75), Vera a la derecha (x=.75). La cuenta (userData.bill) aparece en el centro.
+export function citaSet() {
+  const s = newScene({ skyTop: '#2a1420', skyBot: '#2a1420', clouds: false, fog: false, sun: .5, hemi: .95, hemiSky: '#ffd6b0', hemiGround: '#3a2420', sunColor: '#ffe0c0', sunPos: [3, 9, 7], shadowR: 7 });
+  ground(s, 30, texMat(canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#5a3a2a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4a2e20'; g.lineWidth = 4; for (let x = 0; x < w; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }, [6, 6])));
+  plane(s, 14, 5, wallTex('#8c2f39', '#7f2832', 48, true), 0, 2.5, -2.8);
+  // ventana con la ciudad de noche
+  plane(s, 2.4, 1.4, texMat(canvasTex(320, 200, (g, w, h) => { g.fillStyle = '#0b1030'; g.fillRect(0, 0, w, h); for (let i = 0; i < 14; i++) { const bx = i * 24, bh = 50 + hash(i) * 110; g.fillStyle = '#1a1f4a'; g.fillRect(bx, h - bh, 22, bh); g.fillStyle = '#ffd77a'; for (let j = 0; j < 10; j++) if (hash(i * 9 + j) > .55) g.fillRect(bx + 4 + (j % 2) * 9, h - bh + 8 + (j >> 1) * 16, 6, 8); } }), { e: '#ffffff', ei: .5 }), -2.3, 2.4, -2.77);
+  rbox(s, 2.6, .12, .2, '#3a2418', -2.3, 1.65, -2.7);
+  // cuadro y plantas
+  rbox(s, 1.1, .8, .05, '#d9b26a', 2.2, 2.6, -2.75); plane(s, .95, .65, texMat(tex.sign('♥', '#ff6fa3', '#fff', 256, 180, 120)), 2.2, 2.6, -2.72);
+  planta(s, 3.4, 0, -2.3, 1.2); planta(s, -3.6, 0, -2.3, 1.0);
+  // mesa para dos
+  const T = group(s, 0, 0, -.5); s.userData.table = T;
+  rbox(T, 1.5, .06, .9, '#f4efe6', 0, .76, 0); rbox(T, 1.56, .3, .96, '#f4efe6', 0, .62, 0, { op: .95 });
+  cyl(T, .06, .06, .75, '#222', 0, .37, 0); cyl(T, .35, .35, .04, '#222', 0, .02, 0);
+  // vela (luz cálida)
+  cyl(T, .05, .05, .16, '#fff8e8', 0, .87, 0); s.userData.flame = sph(T, .03, '#ffd04a', 0, .98, 0, { e: '#ffb020', ei: 2 });
+  const cl = new THREE.PointLight('#ffb35a', 3.5, 4); cl.position.set(0, 1.2, -.3); s.add(cl); s.userData.candle = cl;
+  // platos y copas
+  for (const sx of [-1, 1]) { cyl(T, .2, .18, .03, '#ffffff', sx * .45, .8, .05, {}, 24); copa(T, sx * .55, .79, -.25, sx < 0 ? '#ffd21f' : '#ff6fa3'); }
+  s.userData.nachos = group(T, .3, .8, -.02); cyl(s.userData.nachos, .16, .12, .05, '#c8102e', 0, .02, 0, {}, 20); for (let i = 0; i < 7; i++) { const n = cyl(s.userData.nachos, .05, .05, .01, '#f2c14e', Math.cos(i) * .07, .06 + i * .004, Math.sin(i) * .07, {}, 3); n.rotation.x = .4; }
+  s.userData.dessert = group(T, -.28, .8, -.02); cyl(s.userData.dessert, .09, .09, .07, '#6b3a1e', 0, .04, 0, {}, 16); sph(s.userData.dessert, .03, '#c8102e', 0, .1, 0); s.userData.dessert.visible = false;
+  // la cuenta: bandejita con ticket, justo en el medio
+  const B = group(T, 0, .8, .3); B.scale.setScalar(1.6); s.userData.bill = B; rbox(B, .22, .02, .32, '#1b1b22', 0, 0, 0); rbox(B, .16, .01, .24, '#ffffff', 0, .015, 0); B.visible = false;
+  // camarero al fondo: barra
+  rbox(s, 3.2, 1.1, .6, '#4a2f22', 2.2, .55, -2.3); rbox(s, 3.4, .08, .75, '#b88a5a', 2.2, 1.12, -2.3);
+  s.userData.fairy = []; for (let i = 0; i < 20; i++) s.userData.fairy.push(sph(s, .045, '#ffe27a', -4.2 + i * .44, 4.1 - Math.sin(i / 19 * Math.PI) * .45, -2.7, { e: '#ffd04a', ei: 1.2 }));
+  return s;
+}
+export function candle(sc, t) { if (sc.userData.flame) { sc.userData.flame.scale.set(1, 1 + .25 * Math.sin(t * 23) + .1 * Math.sin(t * 7), 1); sc.userData.candle.intensity = 3.2 + .5 * Math.sin(t * 19); } }
