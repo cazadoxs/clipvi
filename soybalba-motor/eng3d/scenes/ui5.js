@@ -91,3 +91,62 @@ export function ticket(t, t0, x, y, total = 58, d = 2.6, s = 1) {
   ctx.font = '900 64px Baloo'; ctx.fillStyle = '#e8262e'; ctx.textAlign = 'center'; ctx.fillText(`TOTAL ${n},00 €`, 0, 210);
   ctx.restore();
 }
+
+// ---------- Instagram en el móvil (episodio 3: el like a la ex) ----------
+function phoneFrame(t, o, draw) {
+  const qi = eBack(pr(t, o.tIn, o.tIn + .35)), qo = o.tOut ? eIn(pr(t, o.tOut - .25, o.tOut)) : 0; if (qi <= 0 || qo >= 1) return;
+  const PW = 640, PH = 1180, sc = (o.s || 1) * qi * (1 - qo);
+  ctx.save(); ctx.translate(o.x ?? W / 2, (o.y ?? 860) + (1 - qi) * 200); ctx.rotate(o.rot ?? -.04); ctx.scale(sc, sc); ctx.translate(-PW / 2, -PH / 2);
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 25; ctx.fillStyle = '#16141c'; ctx.beginPath(); ctx.roundRect(-22, -22, PW + 44, PH + 44, 70); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, PW, PH, 52); ctx.clip(); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PW, PH);
+  draw(PW, PH); ctx.restore(); ctx.restore();
+}
+const IGG = ['#ffb000', '#ff2a6d', '#8a3cff'];
+function igAvatar(x, y, r, col) { const g = ctx.createLinearGradient(x - r, y + r, x + r, y - r); IGG.forEach((c, i) => g.addColorStop(i / 2, c)); ctx.lineWidth = r * .18; ctx.strokeStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r * .8, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y - r * .15, r * .3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(x, y + r * .55, r * .45, r * .3, 0, Math.PI, 0); ctx.fill(); }
+function heartPath(x, y, s) { ctx.beginPath(); ctx.moveTo(x, y + s * .35); ctx.bezierCurveTo(x - s * .9, y - s * .3, x - s * .45, y - s * .95, x, y - s * .45); ctx.bezierCurveTo(x + s * .45, y - s * .95, x + s * .9, y - s * .3, x, y + s * .35); ctx.closePath(); }
+// dibujos de las fotos de la ex (playa, perro, tarta)
+export function igPhoto(kind, x, y, w, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (kind === 'playa') { let g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#7fd3ff'); g.addColorStop(.55, '#c9efff'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(x + w * .8, y + h * .2, w * .09, 0, 7); ctx.fill(); ctx.fillStyle = '#2f9bff'; ctx.fillRect(x, y + h * .5, w, h * .2); ctx.fillStyle = '#f4d58d'; ctx.fillRect(x, y + h * .7, w, h * .3);
+    // la ex: alubia morada con sombrero y gafas
+    const cx = x + w * .45, cy = y + h * .62; ctx.fillStyle = '#8a5cc2'; ctx.strokeStyle = INK; ctx.lineWidth = w * .012; ctx.beginPath(); ctx.ellipse(cx, cy, w * .11, h * .2, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8c07a'; ctx.beginPath(); ctx.ellipse(cx, cy - h * .19, w * .16, h * .035, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(cx, cy - h * .22, w * .07, h * .05, 0, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; ctx.fillRect(cx - w * .07, cy - h * .12, w * .06, h * .03); ctx.fillRect(cx + w * .01, cy - h * .12, w * .06, h * .03); ctx.beginPath(); ctx.arc(cx, cy - h * .04, w * .03, 0, Math.PI); ctx.stroke();
+    ctx.font = `${w * .13}px "Noto Color Emoji"`; ctx.textAlign = 'center'; ctx.fillText('⛱️', x + w * .2, y + h * .78); }
+  else { ctx.fillStyle = kind === 'perro' ? '#b9e4a0' : kind === 'tarta' ? '#ffd1e3' : '#e6e0ff'; ctx.fillRect(x, y, w, h); ctx.font = `${w * .5}px "Noto Color Emoji"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(kind === 'perro' ? '🐶' : kind === 'tarta' ? '🎂' : kind, x + w / 2, y + h / 2 + w * .04); ctx.textBaseline = 'alphabetic'; }
+  ctx.restore();
+}
+// perfil con rejilla que baja (scroll 0..1 a lo largo del tiempo)
+// o = { user, avatar, tIn, tOut, x, y, s, rot, scroll(t)->0..1, tiles:[kind...] }
+export function igGrid(t, o) {
+  phoneFrame(t, o, (PW, PH) => {
+    const tiles = o.tiles, tw = PW / 3, top = 330, off = (o.scroll ? o.scroll(t) : 0) * Math.max(0, Math.ceil(tiles.length / 3) * tw - (PH - top));
+    tiles.forEach((k, i) => { const x = (i % 3) * tw, y = top + Math.floor(i / 3) * tw - off; if (y > PH || y + tw < top) return; igPhoto(k, x + 2, y + 2, tw - 4, tw - 4); });
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, top);
+    txt(o.user, PW / 2, 70, 40, { color: '#111', stroke: 0, shadow: false, weight: 800 });
+    igAvatar(110, 190, 70, o.avatar || '#8a5cc2');
+    [['148', 'publicaciones'], ['1.204', 'seguidores'], ['390', 'seguidos']].forEach(([n, l], i) => { txt(n, 270 + i * 130, 180, 38, { color: '#111', stroke: 0, shadow: false, weight: 800 }); txt(l, 270 + i * 130, 220, 22, { color: '#555', stroke: 0, shadow: false, weight: 600 }); });
+    ctx.fillStyle = '#ddd'; ctx.fillRect(0, top - 4, PW, 4);
+  });
+}
+// una publicación con corazón: likeT (se pone rojo + corazón grande), unlikeT (se quita). o.banner = texto bajo los iconos
+export function igPost(t, o) {
+  phoneFrame(t, o, (PW, PH) => {
+    igAvatar(70, 70, 36, o.avatar || '#8a5cc2'); txt(o.user, 130, 72, 34, { color: '#111', stroke: 0, shadow: false, weight: 800, align: 'left' }); txt('•••', PW - 60, 66, 34, { color: '#111', stroke: 0, shadow: false });
+    igPhoto(o.kind || 'playa', 0, 130, PW, PW * 1.15);
+    const yI = 130 + PW * 1.15 + 70, liked = t >= (o.likeT ?? 1e9) && t < (o.unlikeT ?? 1e9);
+    ctx.save(); const hq = liked ? eBack(pr(t, o.likeT, o.likeT + .25)) : 1; ctx.translate(60, yI); ctx.scale(hq, hq); heartPath(0, 0, 50); if (liked) { ctx.fillStyle = '#ff2a4d'; ctx.fill(); } else { ctx.lineWidth = 6; ctx.strokeStyle = '#111'; ctx.stroke(); } ctx.restore();
+    txt('💬', 150, yI + 14, 46, { stroke: 0, shadow: false }); txt('➤', 230, yI + 14, 46, { color: '#111', stroke: 0, shadow: false });
+    txt(o.date || '14 de agosto de 2019', 30, yI + 80, 30, { color: '#777', stroke: 0, shadow: false, weight: 600, align: 'left' });
+    if (o.banner && liked) txt(o.banner, 30, yI + 130, 32, { color: '#111', stroke: 0, shadow: false, weight: 800, align: 'left' });
+    // corazón grande del doble toque
+    const bq = t - (o.likeT ?? 1e9); if (bq >= 0 && bq < .8) { ctx.save(); ctx.translate(PW / 2, 130 + PW * .55); const s = eBack(Math.min(1, bq / .25)) * (1 - Math.max(0, bq - .55) / .25); ctx.scale(s, s); heartPath(0, 0, 220); ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 30; ctx.fill(); ctx.restore(); }
+    if (o.shot) { ctx.strokeStyle = '#ff2a4d'; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(60, yI, 70, 60, 0, 0, 7); ctx.stroke(); }
+  });
+}
+// banner de notificación arriba (como las del móvil)
+export function notifBanner(t, t0, icon, title, text, d = 2.2, y = 230) {
+  const q = eOut(pr(t, t0, t0 + .3)), qo = pr(t, t0 + d - .3, t0 + d); if (q <= 0 || qo >= 1) return;
+  ctx.save(); ctx.translate(W / 2, y - (1 - q) * 300 - qo * 300); const w = 900, h = 170;
+  ctx.fillStyle = 'rgba(250,250,252,.97)'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 40); ctx.fill(); ctx.shadowColor = 'transparent';
+  txt(icon, -w / 2 + 80, 18, 70, { stroke: 0, shadow: false }); txt(title, -w / 2 + 150, -18, 38, { color: '#111', stroke: 0, shadow: false, weight: 900, align: 'left' }); txt(text, -w / 2 + 150, 36, 36, { color: '#333', stroke: 0, shadow: false, weight: 600, align: 'left' });
+  ctx.restore();
+}
