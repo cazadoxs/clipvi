@@ -22,7 +22,7 @@ export function build(S) {
 
   // ===== GANCHO: el corazón rojo en la foto de 2019
   shot(0, DB, (lt, p, t) => { twinkle(DB, t); sit(lt, { mood: t > T(/^ex\./) ? 'shock' : 'neutral', sweat: pr(t, T(/^diecinueve\./), T(/^diecinueve\./) + .5) }); camBed(lt / 4); },
-    { whip: false, sfx: [[.25, 'heart', .7]], overlay: (lt, p, t) => { igPost(t, Object.assign({ tIn: .05, x: W / 2 + 120, y: 900, s: .78, rot: .05, likeT: .3, kind: 'playa', banner: '❤️ Le has dado me gusta' }, ex)); stamp(t, T(/^diecinueve\./), 'DE 2019 😱', '#ffd21f', 330, 110); clockJump(t, T(/^dos$/), '2:00 AM', 250, 560, 1.3, .2); } });
+    { whip: false, sfx: [[.25, 'heart', .7]], overlay: (lt, p, t) => { igPost(t, Object.assign({ tIn: .05, x: W / 2 + 120, y: 900, s: .78, rot: .05, likeT: .3, kind: 'playa', banner: '❤️ Le has dado me gusta' }, ex)); stamp(t, T(/^diecinueve\./), 'DE 2019 😱', '#ffd21f', 330, 110); clockJump(t, T(/^dos$/, 1), '2:00 AM', 250, 560, 1.3, .2); } });
   shot(T(/^Y$/), DB, (lt, p, t) => { twinkle(DB, t); sit(lt, { mood: 'tired', look: [0, 0], talk: talkMouth(lt) }); camFace(lt / 1.6); },
     { overlay: (lt, p, t) => { dim(.25); pill('NO FUE QUERIENDO 🙈', W / 2, 470, '#14183a', eBack(pr(lt, .05, .3)), 56); } });
   // ===== CÓMO PASÓ: en la cama mirando su perfil
@@ -40,11 +40,11 @@ export function build(S) {
   // ===== A LA MAÑANA: Vera escribe
   shot(T(/^A$/, 1), DB, (lt, p, t) => { twinkle(DB, t); sit(lt, { mood: t > T(/^«¿Qué/) ? 'shock' : 'sleep', look: [.3, .5] }); camBed(lt / 3, .3); },
     { sfx: [[.2, 'ding', .6]], overlay: (lt, p, t) => { clockJump(t, T(/^A$/, 1), '9:00 AM', W / 2, 360, 1.3, 7); notifBanner(t, T(/^Vera$/), '💬', 'Vera 💗', 'Nuevo mensaje', 1.6);
-      phoneChat(t, { name: 'Vera 💗', avatar: '#ff6fa3', x: W / 2, y: 880, s: .78, tIn: T(/^escribe:/), status: () => 'en línea', msgs: [{ me: false, text: '¿Qué tal la playa de 2019? 🙂', t: T(/^«¿Qué/) }] }); } });
+      phoneChat(t, { name: 'Vera 💗', avatar: '#ff6fa3', x: W / 2, y: 880, s: .78, tIn: T(/^escribe\./), status: () => 'en línea', msgs: [{ me: false, text: '¿Qué tal la playa de 2019? 🙂', t: T(/^«¿Qué/) }] }); } });
   shot(T(/^¿Cómo/), DB, (lt, p, t) => { twinkle(DB, t); sit(lt, { mood: 'shock', sweat: 1, armL: 150, talk: talkMouth(lt) }); camFace(lt / 2.5); },
     { sfx: [[0, 'boing', .5]], overlay: (lt, p, t) => { bigTag(t, T(/^¿Cómo/), '¿CÓMO LO SABE?', '#ffd21f', W / 2, 420, 100); bigTag(t, T(/^¿La$/), '¿LA SIGUE? 🤨', '#ff8fc0', W / 2, 620, 100, .06); bigTag(t, T(/^¿Se$/), '¿SE LO DIJO MI EX? 😱', '#ff5a5a', W / 2, 820, 90); } });
-  shot(T(/^Le$/, 1), DB, (lt, p, t) => { twinkle(DB, t); sit(lt, { mood: t > T(/^«Ya\.»/) ? 'tired' : 'neutral', look: [.3, .5] }); camBed(.5 + lt / 5); },
-    { overlay: (lt, p, t) => { phoneChat(t, { name: 'Vera 💗', avatar: '#ff6fa3', x: W / 2, y: 880, s: .8, tIn: T(/^Le$/, 1), status: () => 'en línea', msgs: [{ me: false, text: '¿Qué tal la playa de 2019? 🙂', t: 0 }, { me: true, text: 'Fue sin querer, te lo juro 🙏', t: T(/^querer\./), read: T(/^contesta…/) }, { me: false, text: 'Ya.', t: T(/^«Ya\.»/) }] }); stamp(t, T(/^punto\./), 'CON PUNTO. 💀', '#ff5a5a', 340, 110); } });
+  shot(T(/^Le$/, 1), DB, (lt, p, t) => { twinkle(DB, t); sit(lt, { mood: t > T(/^«Ya»\./) ? 'tired' : 'neutral', look: [.3, .5] }); camBed(.5 + lt / 5); },
+    { overlay: (lt, p, t) => { phoneChat(t, { name: 'Vera 💗', avatar: '#ff6fa3', x: W / 2, y: 880, s: .8, tIn: T(/^Le$/, 1), status: () => 'en línea', msgs: [{ me: false, text: '¿Qué tal la playa de 2019? 🙂', t: 0 }, { me: true, text: 'Fue sin querer, te lo juro 🙏', t: T(/^querer\./), read: T(/^contesta,/) }, { me: false, text: 'Ya.', t: T(/^«Ya»\./) }] }); stamp(t, T(/^punto\./), 'CON PUNTO. 💀', '#ff5a5a', 340, 110); } });
   // ===== VOTO + SEGUIR
   shot(T(/^¿Tú$/), DB, (lt, p, t) => { twinkle(DB, t); sit(lt, { mood: 'smug', look: [0, 0], armR: 20, handR: null, talk: talkMouth(lt, t < T(/^Comenta\./)) }); camFace(.3 + lt / 8); },
     { sfx: [[.1, 'pop', .7], [.3, 'pop', .7]], overlay: (lt, p, t) => { vote2(lt, 'SIN QUERER 🙈', 'SE PASÓ 🚩', '¿Y TÚ? COMENTA 👇'); if (t > T(/^Lo$/, 1)) pill('LO MÁS VOTADO = CAP. 4 👀', W / 2, 1180, '#14183a', eBack(pr(t, T(/^Lo$/, 1), T(/^Lo$/, 1) + .25)), 50); if (t > T(/^Vera\.$/)) pill('SU VERSIÓN 👉 @SOYVERA', W / 2, 1290, '#ff6fa3', eBack(pr(t, T(/^Vera\.$/), T(/^Vera\.$/) + .25)), 50); endCard(t, S.dur - 2.0); } });
