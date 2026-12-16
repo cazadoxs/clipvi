@@ -150,3 +150,33 @@ export function notifBanner(t, t0, icon, title, text, d = 2.2, y = 230) {
   txt(icon, -w / 2 + 80, 18, 70, { stroke: 0, shadow: false }); txt(title, -w / 2 + 150, -18, 38, { color: '#111', stroke: 0, shadow: false, weight: 900, align: 'left' }); txt(text, -w / 2 + 150, 36, 36, { color: '#333', stroke: 0, shadow: false, weight: 600, align: 'left' });
   ctx.restore();
 }
+
+// ---------- lista de chats (episodio 4: el móvil) ----------
+// o = { tIn, tOut, x, y, s, rot, rows:[{name, col, last, time, unread}], hi:[{i, t}] (fila resaltada desde t), circle:{i, t} }
+export function chatList(t, o) {
+  phoneFrame(t, o, (PW, PH) => {
+    ctx.fillStyle = '#1f6f5c'; ctx.fillRect(0, 0, PW, 190); txt('Chats', 40, 120, 60, { align: 'left', stroke: 0, shadow: false, weight: 900 }); txt('🔍', PW - 70, 120, 46, { stroke: 0, shadow: false });
+    let hi = -1; for (const h of (o.hi || [])) if (t >= h.t) hi = h.i;
+    o.rows.forEach((r, i) => {
+      const y = 200 + i * 150; if (i === hi) { ctx.fillStyle = '#fff3b0'; ctx.fillRect(0, y, PW, 150); }
+      ctx.fillStyle = r.col || '#9aa0a6'; ctx.beginPath(); ctx.arc(85, y + 75, 50, 0, 7); ctx.fill();
+      if (r.emoji) txt(r.emoji, 85, y + 92, 52, { stroke: 0, shadow: false }); else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(85, y + 60, 20, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(85, y + 108, 32, 20, 0, Math.PI, 0); ctx.fill(); }
+      txt(r.name, 160, y + 62, 40, { color: '#111', align: 'left', stroke: 0, shadow: false, weight: 800 });
+      txt(r.last, 160, y + 112, 32, { color: '#667', align: 'left', stroke: 0, shadow: false, weight: 600 });
+      txt(r.time || '', PW - 40, y + 58, 26, { color: r.unread ? '#25d366' : '#999', align: 'right', stroke: 0, shadow: false, weight: 700 });
+      if (r.unread) { ctx.fillStyle = '#25d366'; ctx.beginPath(); ctx.arc(PW - 62, y + 105, 22, 0, 7); ctx.fill(); txt(String(r.unread), PW - 62, y + 115, 26, { stroke: 0, shadow: false, weight: 900 }); }
+      ctx.fillStyle = '#eee'; ctx.fillRect(160, y + 148, PW, 2);
+    });
+    const c = o.circle; if (c && t >= c.t) { const y = 200 + c.i * 150, q = eBack(pr(t, c.t, c.t + .3)); ctx.save(); ctx.translate(PW / 2, y + 75); ctx.scale(q, q); ctx.strokeStyle = '#ff2a4d'; ctx.lineWidth = 12; ctx.beginPath(); ctx.ellipse(0, 0, PW * .48, 85, -.03, 0, 7); ctx.stroke(); ctx.restore(); }
+  });
+}
+// pantalla de bloqueo con código (puntos que se rellenan)
+export function lockScreen(t, o) {
+  phoneFrame(t, o, (PW, PH) => {
+    const g = ctx.createLinearGradient(0, 0, 0, PH); g.addColorStop(0, '#3a2a6a'); g.addColorStop(1, '#ff7a59'); ctx.fillStyle = g; ctx.fillRect(0, 0, PW, PH);
+    txt('🔒', PW / 2, 220, 80, { stroke: 0, shadow: false }); txt('Introduce el código', PW / 2, 330, 40, { stroke: 0, shadow: false, weight: 800 });
+    const n = Math.min(4, Math.floor(Math.max(0, t - (o.t0 ?? o.tIn)) / .22));
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(PW / 2 - 105 + i * 70, 430, 20, 0, 7); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); if (i < n) { ctx.fillStyle = '#fff'; ctx.fill(); } }
+    for (let k = 0; k < 9; k++) { const x = PW / 2 + ((k % 3) - 1) * 170, y = 600 + Math.floor(k / 3) * 160; ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(x, y, 64, 0, 7); ctx.fill(); txt(String(k + 1), x, y + 18, 56, { stroke: 0, shadow: false, weight: 800 }); }
+  });
+}
